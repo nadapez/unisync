@@ -1,5 +1,7 @@
 from rich import traceback
 
+from fsync.types import AbsolutePath
+
 traceback.install(show_locals=True)
 
 import subprocess as sp
@@ -10,7 +12,9 @@ from logging import getLogger, basicConfig, INFO, WARNING
 from click import command, option, argument
 import click
 
-from .location import Location, ParsedPath, Namespace
+from .location import Location, LocatedPath, Namespace
+from .route import Route
+from .jobdict import JobDict
 
 
 RSYNC_OPT = "-rvit"
@@ -36,27 +40,25 @@ ext = Location(name="ext", mount_point_i="/mnt/ext")
 
 
 def get_jobs(
-    files: list[Path], target_location: Location
-) -> defaultdict[tuple[str, str], list[str]]:
+    apaths: list[AbsolutePath], target_location: Location
+) -> JobDict:
 
-    jobs = defaultdict(list)
+    jobs = JobDict()
 
-    for f in files:
-        path = Path(f).resolve()
+    for apath in apaths:
         resolved_path = Location.parse_path(path)
-        source_location = resolved_path.location
+        source_location, namespace, tail_path = parse_path(apath)
 
         if target_location is source_location:
             raise ValueError("Source and target locations cannot be the same")
 
-        jobs[
-            (
-                resolved_path.sync_namespace_path.as_posix(),
-                target_location.get_sync_namespace_path(
-                    resolved_path.namespace
-                ).as_posix(),
-            )
-        ].append(resolved_path.relative_path.as_posix())
+        route = Route(
+            source=source_location,
+            target=target_location,
+            namespace=resolved_path.namespace
+        )
+        jobs.add(route, resolved_path.relative_path)
+               
 
     return jobs
 
@@ -93,17 +95,17 @@ def main(target_alias, files, dry_run, verbose, rargs):
     if dry_run:
         cmd_base.append("--dry-run")
 
-    jobs = get_jobs([Path(file).resolve() for file in files], target_loc)
+    jobs = get_jobs([AbsolutePath(file) for file in files], target_loc)
 
     if not jobs:
         print("No files to sync")
         return
 
-    for (source_path, target_path), files in jobs.items():
+    for route, files in jobs.items():
         cmd = cmd_base.copy()
 
-        cmd.append(source_path)
-        cmd.append(target_path)
+        cmd.append(route.source_path.as_posix())
+        cmd.append(route.target_path.as_posix())
 
         input_text = "\n".join(str(f) for f in files) + "\n"
         print()
