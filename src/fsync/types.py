@@ -1,3 +1,5 @@
+from pyclbr import Class
+from re import A
 from typing import NewType
 from pathlib import Path, PosixPath
     
@@ -11,7 +13,17 @@ class RelativePath(Path):
         assert not Path(*args, **kwargs).is_absolute(), "RelativePath must be relative"
         return super().__new__(cls, *args, **kwargs)
 
-MountPoint = NewType("MountPoint", AbsolutePath)
-MappedPath = NewType("MappedPath", AbsolutePath)
-AnchorPath = NewType("AnchorPath", RelativePath)
-TailPath = NewType("TailPath", RelativePath)
+
+
+class MountPoint(AbsolutePath):
+    pass
+
+class MappedPath(RelativePath):
+    pass
+
+class AnchorPath(RelativePath):
+    pass
+
+class TailPath(RelativePath):
+    pass
+

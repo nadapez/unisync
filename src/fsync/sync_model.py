@@ -15,7 +15,7 @@ class SyncModel:
         self.locations = {}
         self.namespaces = {}
 
-    def parse_path(self, path: AbsolutePath) -> LocatedPath:
+    def locate_path(self, path: AbsolutePath) -> LocatedPath:
         location = self.get_location_from_path(path)
         return location.parse_local_path(path)
 
@@ -33,22 +33,22 @@ class SyncModel:
         name: str,
         mount_point: AbsolutePath | str,
         remote_path: AbsolutePath|str|None=None,
-        namespaces_folder: AbsolutePath|str = AbsolutePath("Sync"),
-        namespace_anchors: dict[Namespace, AnchorPath]|None=None,
+        sync_folder: AbsolutePath|str = AbsolutePath("Sync"),
+        namespace_anchor_map: dict[Namespace, AnchorPath]|None=None,
         is_local: bool = True,
         allow_root: bool = True,
     ):
 
-        if namespace_anchors is None:
-            namespace_anchors = {}
-        if allow_root and not "" in namespace_anchors.values():
-            namespace_anchors[Namespace(name="")] = AnchorPath(RelativePath(""))
+        if namespace_anchor_map is None:
+            namespace_anchor_map = {}
+        if allow_root and not "" in namespace_anchor_map.values():
+            namespace_anchor_map[Namespace(name="")] = AnchorPath(RelativePath(""))
         location = Location(
             name=name,
             mount_point=AbsolutePath(mount_point),
             remote_path=AbsolutePath(remote_path) if remote_path else None,
-            namespaces_folder=AbsolutePath(namespaces_folder),
-            namespace_anchors=namespace_anchors or {},
+            sync_folder=AbsolutePath(sync_folder),
+            namespace_anchor_map=namespace_anchor_map
             is_local=is_local,
             allow_root=allow_root,
         )

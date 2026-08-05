@@ -37,20 +37,19 @@ class Location:
     name: str
     mount_point: Path
     remote_path: Path | None
-    namespaces_folder: Path
-    namespace_anchors: Mapping[Namespace, Path]
+    sync_folder: Path
+    namespace_anchor_map: Mapping[Namespace, Path]
 
-    is_local: bool = True
     allow_root: bool = True
 
     def __post_init__(self):
 
-        if len(self.namespace_anchors) > len(set(self.namespace_anchors.values())):
+        if len(self.namespace_anchor_map) > len(set(self.namespace_anchor_map.values())):
             raise ValueError("Duplicate anchors in namespace_anchors")
         
-        self.namespace_anchors = dict(
+        self.namespace_anchor_map = dict(
             sorted(
-                self.namespace_anchors.items(),
+                self.namespace_anchor_map.items(),
                 key=lambda x: len(x[1].parts),
                 reverse=True,
             )
@@ -59,12 +58,12 @@ class Location:
 
     @property
     def namespaces_folder_absolute(self) -> Path:
-        return self.mount_point / self.namespaces_folder
+        return self.mount_point / self.sync_folder
 
     def get_anchor(self, namespace: Namespace) -> Path:
-        anchor = self.namespace_anchors.get(namespace)
+        anchor = self.namespace_anchor_map.get(namespace)
         if anchor is None:
-            anchor = self.namespaces_folder / namespace.name
+            anchor = self.sync_folder / namespace.name
         return anchor
     
     def get_sync_namespace_path(self, namespace: Namespace) -> Path:
@@ -83,7 +82,7 @@ class Location:
             if namespace := Namespace.get_namespace_by_name(name):
                 return namespace, self.namespaces_folder_absolute / name
         else:
-            for namespace, anchor in self.namespace_anchors.items():
+            for namespace, anchor in self.namespace_anchor_map.items():
                 if path.is_relative_to(self.mount_point / anchor):
                     return namespace, self.mount_point / anchor
 
