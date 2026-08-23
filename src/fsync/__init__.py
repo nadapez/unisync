@@ -1,6 +1,6 @@
 from rich import traceback
 
-from fsync.types import AbsolutePath
+from .model.types import AbsolutePath
 
 traceback.install(show_locals=True)
 
@@ -12,42 +12,46 @@ from logging import getLogger, basicConfig, INFO, WARNING
 from click import command, option, argument
 import click
 
-from .location import Location, LocatedPath, Namespace
-from .route import Route
-from .jobdict import JobDict
-
+from .model.location import Location, LocatedPath
+from .model.sync_model import SyncModel
+from .model.route import Route
+from .model.jobdict import JobDict
 
 RSYNC_OPT = "-rvit"
-dat = Namespace("dat")
+dat = "dat"
 
+sync_model = SyncModel()
 
-phone = Location(
+sync_model.add_location(
     name="phone",
-    mount_point_i="/mnt/internal",
-    remote_path_i="u0_a586@192.168.0.47:/storage/emulated/0",
-    is_local=False,
+    mount_point="/mnt/internal",
+    remote_path="u0_a586@192.168.0.47:/storage/emulated/0",
 )
 
-home = Location(
+sync_model.add_location(
     name="home",
-    mount_point_i="/home/nadapez",
+    mount_point="/home/nadapez",
 )
 
-lg = Location(mount_point_i="/mnt/lg", name="lg", namespace_for_root_i=dat)
-d = Location(name="d", mount_point_i="/d", namespace_for_root_i=dat)
-e = Location(name="e", mount_point_i="/mnt/e", namespace_for_root_i=dat)
-ext = Location(name="ext", mount_point_i="/mnt/ext")
+sync_model.add_location(
+    name="lg",
+    mount_point="/mnt/lg",
+    namespace=dat,
+)
+sync_model.add_location(name="d", mount_point="/d", namespace=dat)
+sync_model.add_location(name="e", mount_point="/mnt/e", namespace=dat)
+sync_model.add_location(name="ext", mount_point="/mnt/ext")
 
 
-def get_jobs(
-    apaths: list[AbsolutePath], target_location: Location
-) -> JobDict:
+def get_jobs(apaths: list[AbsolutePath], target_location: Location) -> JobDict:
 
     jobs = JobDict()
 
     for apath in apaths:
-        resolved_path = Location.parse_path(path)
-        source_location, namespace, tail_path = parse_path(apath)
+        located_path = sync_model.locate_path(apath)
+        source_location = located_path.location
+        namespace = located_path.namespace
+        tail_path = located_path.tail_path
 
         if target_location is source_location:
             raise ValueError("Source and target locations cannot be the same")
@@ -55,10 +59,9 @@ def get_jobs(
         route = Route(
             source=source_location,
             target=target_location,
-            namespace=resolved_path.namespace
+            namespace=namespace,
         )
-        jobs.add(route, resolved_path.relative_path)
-               
+        jobs.add(route, tail_path)
 
     return jobs
 

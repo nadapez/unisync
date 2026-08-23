@@ -1,15 +1,13 @@
-from dataclasses import dataclass, field, InitVar
-from re import sub
+from dataclasses import dataclass
 
 from .location import Location
-from .namespace import Namespace
 
 
 @dataclass(frozen=True, slots=True)
 class Route:
     source: Location
     target: Location
-    namespace: Namespace
+    namespace: str
 
     @property
     def source_path(self):
