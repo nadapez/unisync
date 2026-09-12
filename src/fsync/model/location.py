@@ -3,15 +3,14 @@ from pathlib import Path
 from typing import TypeAlias
 from os import PathLike
 
-from .types import TailPath, AbsolutePath, RelativePath, AnchorPath
-
+from .types import TailPath, AbsolutePath, RelativePath, AnchorPath, Namespace
 PathInput: TypeAlias = str | PathLike[str]
 
 
 @dataclass
 class LocatedPath:
     location: Location
-    namespace: str
+    namespace: Namespace
     tail_path: TailPath
 
     @property

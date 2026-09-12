@@ -1,10 +1,9 @@
-from pyclbr import Class
-from re import A
-from typing import NewType
-from pathlib import Path, PosixPath
+from pathlib import PosixPath as Path
+
+_BasePath = type(Path())
     
 
-class AbsolutePath(Path):
+class AbsolutePath(_BasePath):
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, *args, **kwargs).resolve()
 
@@ -27,3 +26,4 @@ class AnchorPath(RelativePath):
 class TailPath(RelativePath):
     pass
 
+type Namespace = str

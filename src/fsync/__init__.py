@@ -1,7 +1,5 @@
 from rich import traceback
 
-from .model.types import AbsolutePath
-
 traceback.install(show_locals=True)
 
 import subprocess as sp
@@ -12,6 +10,7 @@ from logging import getLogger, basicConfig, INFO, WARNING
 from click import command, option, argument
 import click
 
+from .model.types import AbsolutePath
 from .model.location import Location, LocatedPath
 from .model.sync_model import SyncModel
 from .model.route import Route
@@ -69,7 +68,7 @@ def get_jobs(apaths: list[AbsolutePath], target_location: Location) -> JobDict:
 @click.command()
 @option("--dry-run", "-n", is_flag=True)
 @option("--verbose", "-v", is_flag=True)
-@option("--target_alias", "-t")
+@option("--target_alias", "-t", required=True)
 @option("--rargs", "-A", default="")
 @argument("files", nargs=-1)
 def main(target_alias, files, dry_run, verbose, rargs):
@@ -81,13 +80,12 @@ def main(target_alias, files, dry_run, verbose, rargs):
     logger = getLogger(__name__)
     info = logger.info
 
-    if not target_alias:
-        raise ValueError("Must pass a target_alias")
-    target_loc: Location | None = Location.get_location_by_name(target_alias)
+    target_loc: Location | None = sync_model.get_location_by_name(target_alias)
+
     if target_loc is None:
         raise ValueError(
             f"Location {target_alias} not found.\n"
-            f"Valid locations: {list(Location.locations.keys())}"
+            f"Valid locations: {list(sync_model.locations.keys())}"
         )
 
     info(f"Dry run: {dry_run}")
@@ -98,7 +96,7 @@ def main(target_alias, files, dry_run, verbose, rargs):
     if dry_run:
         cmd_base.append("--dry-run")
 
-    jobs = get_jobs([AbsolutePath(file) for file in files], target_loc)
+    jobs: JobDict = get_jobs([AbsolutePath(file) for file in files], target_loc)
 
     if not jobs:
         print("No files to sync")
