@@ -7,7 +7,7 @@ from .types import TailPath, AbsolutePath, RelativePath, AnchorPath, Namespace
 PathInput: TypeAlias = str | PathLike[str]
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class LocatedPath:
     location: Location
     namespace: Namespace
@@ -30,7 +30,7 @@ class LocatedPath:
         return self.location.get_namespace_path(self.namespace)
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class Location:
     name: str
     mount_point: AbsolutePath

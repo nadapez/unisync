@@ -4,15 +4,14 @@ _BasePath = type(Path())
     
 
 class AbsolutePath(_BasePath):
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, *args, **kwargs).resolve()
+    def __init__(self, p, **kwargs):
+        p = Path(p)
+        if not p.is_absolute():
+            p = p.resolve()
+        super().__init__(p, **kwargs)
 
 class RelativePath(Path):
-    def __new__(cls, *args, **kwargs):
-        assert not Path(*args, **kwargs).is_absolute(), "RelativePath must be relative"
-        return super().__new__(cls, *args, **kwargs)
-
-
+    pass
 
 class MountPoint(AbsolutePath):
     pass

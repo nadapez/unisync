@@ -17,7 +17,7 @@ from .model.route import Route
 from .model.jobdict import JobDict
 
 RSYNC_OPT = "-rvit"
-dat = "dat"
+dat = "dat" # TODO remove variable
 
 sync_model = SyncModel()
 
@@ -35,11 +35,12 @@ sync_model.add_location(
 sync_model.add_location(
     name="lg",
     mount_point="/mnt/lg",
-    namespace=dat,
+    namespace=dat, # TODO remove variable
 )
 sync_model.add_location(name="d", mount_point="/d", namespace=dat)
 sync_model.add_location(name="e", mount_point="/mnt/e", namespace=dat)
 sync_model.add_location(name="ext", mount_point="/mnt/ext")
+sync_model.add_location(name="hdd", mount_point="/mnt/hdd", namespace=dat)
 
 
 def get_jobs(apaths: list[AbsolutePath], target_location: Location) -> JobDict:
