@@ -25,6 +25,7 @@ sync_model.add_location(
     name="phone",
     mount_point="/mnt/internal",
     remote_path="u0_a586@192.168.0.47:/storage/emulated/0",
+    namespace='phone'
 )
 
 sync_model.add_location(
