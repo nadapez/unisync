@@ -3,21 +3,21 @@ from rich import traceback
 traceback.install(show_locals=True)
 
 import subprocess as sp
-from pathlib import Path
 from collections import defaultdict
-from logging import getLogger, basicConfig, INFO, WARNING
+from logging import INFO, WARNING, basicConfig, getLogger
+from pathlib import Path
 
-from click import command, option, argument
 import click
+from click import argument, command, option
 
-from .model.types import AbsolutePath
-from .model.location import Location, LocatedPath
-from .model.sync_model import SyncModel
-from .model.route import Route
 from .model.jobdict import JobDict
+from .model.location import LocatedPath, Location
+from .model.route import Route
+from .model.sync_model import SyncModel
+from .model.types import AbsolutePath
 
 RSYNC_OPT = "-rvit"
-dat = "dat" # TODO remove variable
+dat = "dat"  # TODO remove variable
 
 sync_model = SyncModel()
 
@@ -25,7 +25,7 @@ sync_model.add_location(
     name="phone",
     mount_point="/mnt/internal",
     remote_path="u0_a586@192.168.0.47:/storage/emulated/0",
-    namespace='phone'
+    namespace="phone",
 )
 
 sync_model.add_location(
@@ -36,7 +36,7 @@ sync_model.add_location(
 sync_model.add_location(
     name="lg",
     mount_point="/mnt/lg",
-    namespace=dat, # TODO remove variable
+    namespace=dat,  # TODO remove variable
 )
 sync_model.add_location(name="d", mount_point="/d", namespace=dat)
 sync_model.add_location(name="e", mount_point="/mnt/e", namespace=dat)
