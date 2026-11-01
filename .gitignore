@@ -5,7 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
-
+/.trash/
 # Virtual environments
 .venv
 /.vscode/
