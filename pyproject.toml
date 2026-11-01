@@ -10,6 +10,7 @@ requires-python = ">=3.14"
 dependencies = [
     "click>=8.4.2",
     "ipython>=9.15.0",
+    "pylint>=4.1.1",
     "rich>=15.0.0",
 ]
 
