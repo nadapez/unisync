@@ -6,7 +6,7 @@ from .route import Route
 
 class SyncModel:
     def __init__(self):
-        self.locations = {}
+        self.locations: dict[str,Location] = {}
 
     def locate_path(self, path: AbsolutePath) -> LocatedPath:
         location = self.get_location_from_path(path)

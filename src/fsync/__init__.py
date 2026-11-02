@@ -2,6 +2,7 @@ from rich import traceback
 
 traceback.install(show_locals=True)
 
+import os
 import subprocess as sp
 from collections import defaultdict
 from logging import INFO, WARNING, basicConfig, getLogger
@@ -19,29 +20,21 @@ from .model.types import AbsolutePath
 RSYNC_OPT = "-rvit"
 dat = "dat"  # TODO remove variable
 
-sync_model = SyncModel()
+sm = SyncModel()
 
-sync_model.add_location(
+# TODO: Remove hardcoded locations
+sm.add_location(
     name="phone",
     mount_point="/mnt/internal",
-    remote_path="u0_a586@192.168.0.47:/storage/emulated/0",
+    remote_path=os.environ.get("PHONE_REMOTE"),
     namespace="phone",
 )
-
-sync_model.add_location(
-    name="home",
-    mount_point="/home/nadapez",
-)
-
-sync_model.add_location(
-    name="lg",
-    mount_point="/mnt/lg",
-    namespace=dat,  # TODO remove variable
-)
-sync_model.add_location(name="d", mount_point="/d", namespace=dat)
-sync_model.add_location(name="e", mount_point="/mnt/e", namespace=dat)
-sync_model.add_location(name="ext", mount_point="/mnt/ext")
-sync_model.add_location(name="hdd", mount_point="/mnt/hdd", namespace=dat)
+sm.add_location(name="home", mount_point="/home/nadapez")
+sm.add_location(name="lg", mount_point="/mnt/lg", namespace=dat)  # TODO remove variable
+sm.add_location(name="d", mount_point="/d", namespace=dat)
+sm.add_location(name="e", mount_point="/mnt/e", namespace=dat)
+sm.add_location(name="ext", mount_point="/mnt/ext")
+sm.add_location(name="hdd", mount_point="/mnt/hdd", namespace=dat)
 
 
 def get_jobs(apaths: list[AbsolutePath], target_location: Location) -> JobDict:
@@ -49,7 +42,7 @@ def get_jobs(apaths: list[AbsolutePath], target_location: Location) -> JobDict:
     jobs = JobDict()
 
     for apath in apaths:
-        located_path = sync_model.locate_path(apath)
+        located_path = sm.locate_path(apath)
         source_location = located_path.location
         namespace = located_path.namespace
         tail_path = located_path.tail_path
@@ -82,12 +75,12 @@ def main(target_alias, files, dry_run, verbose, rargs):
     logger = getLogger(__name__)
     info = logger.info
 
-    target_loc: Location | None = sync_model.get_location_by_name(target_alias)
+    target_loc: Location | None = sm.get_location_by_name(target_alias)
 
     if target_loc is None:
         raise ValueError(
             f"Location {target_alias} not found.\n"
-            f"Valid locations: {list(sync_model.locations.keys())}"
+            f"Valid locations: {list(sm.locations.keys())}"
         )
 
     info(f"Dry run: {dry_run}")
