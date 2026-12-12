@@ -1,5 +1,5 @@
 [project]
-name = "fsync"
+name = "unisync"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fsync = "fsync:main"
+unisync = "unisync:main"
 
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12.0"]

@@ -7,5 +7,5 @@ wheels/
 *.egg-info
 /.trash/
 # Virtual environments
-.venv
+.venv/
 /.vscode/
